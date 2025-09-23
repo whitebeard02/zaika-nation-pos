@@ -6,7 +6,6 @@
     <title>ZAIKA NATION</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/feather-icons"></script>
-    <!-- Link to the new custom stylesheet -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
@@ -17,23 +16,17 @@
 </head>
 <body class="bg-gray-100">
     <div id="app" class="min-h-screen flex flex-col">
-        <!-- Header with new theme class -->
+        <!-- Header with CORRECTED icon -->
         <header class="header-theme shadow-lg">
             <div class="container mx-auto px-4 py-4 flex justify-between items-center">
                 <div class="flex items-center space-x-2">
-                    <i data-feather="coffee" class="w-6 h-6"></i>
+                    <i data-feather="utensils" class="w-6 h-6"></i>
                     <h1 class="text-xl font-bold">ZAIKA NATION</h1>
                 </div>
                 <div id="nav-buttons" class="flex space-x-2">
-                    <button onclick="showTab('menu')" class="tab-button px-3 py-1 rounded hover:bg-red-900 transition flex items-center">
-                        <i data-feather="book-open" class="w-4 h-4 mr-1"></i> Menu
-                    </button>
-                    <button onclick="showTab('billing')" class="tab-button px-3 py-1 rounded hover:bg-red-900 transition flex items-center active">
-                        <i data-feather="shopping-cart" class="w-4 h-4 mr-1"></i> Billing
-                    </button>
-                    <button onclick="showTab('sales')" class="tab-button px-3 py-1 rounded hover:bg-red-900 transition flex items-center">
-                        <i data-feather="bar-chart-2" class="w-4 h-4 mr-1"></i> Sales
-                    </button>
+                    <button onclick="showTab('menu')" class="tab-button px-3 py-1 rounded hover:bg-red-900 transition flex items-center"><i data-feather="book-open" class="w-4 h-4 mr-1"></i> Menu</button>
+                    <button onclick="showTab('billing')" class="tab-button px-3 py-1 rounded hover:bg-red-900 transition flex items-center active"><i data-feather="shopping-cart" class="w-4 h-4 mr-1"></i> Billing</button>
+                    <button onclick="showTab('sales')" class="tab-button px-3 py-1 rounded hover:bg-red-900 transition flex items-center"><i data-feather="bar-chart-2" class="w-4 h-4 mr-1"></i> Sales</button>
                 </div>
             </div>
         </header>
@@ -41,80 +34,50 @@
         <!-- Main Content -->
         <main class="flex-grow container mx-auto px-4 py-6">
             
-            <!-- Menu Management Tab -->
+            <!-- Menu Management Tab (No changes here) -->
             <div id="menu-tab" class="hidden bg-white rounded-lg shadow-md p-4 md:p-6">
                 <h2 class="text-xl font-semibold text-gray-800 mb-6">Manage Menu Items</h2>
-                <div class="bg-gray-50 p-4 rounded-lg mb-6">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <input type="text" id="new-item-name" placeholder="Item Name" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500">
-                        <input type="number" id="new-item-price" placeholder="Price" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500">
-                        <button onclick="addMenuItem()" class="w-full button-theme px-4 py-2 rounded-lg transition flex items-center justify-center">
-                            <i data-feather="plus" class="w-4 h-4 mr-1"></i> Add to Menu
-                        </button>
-                    </div>
-                </div>
+                <div class="bg-gray-50 p-4 rounded-lg mb-6"><div class="grid grid-cols-1 md:grid-cols-3 gap-4"><input type="text" id="new-item-name" placeholder="Item Name" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500"><input type="number" id="new-item-price" placeholder="Price" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500"><button onclick="addMenuItem()" class="w-full button-theme px-4 py-2 rounded-lg transition flex items-center justify-center"><i data-feather="plus" class="w-4 h-4 mr-1"></i> Add to Menu</button></div></div>
                 <div class="overflow-x-auto"><table class="min-w-full bg-white border rounded-lg"><thead class="bg-gray-100"><tr><th class="px-4 py-2 text-left text-gray-700">Item Name</th><th class="px-4 py-2 text-left text-gray-700">Price</th><th class="px-4 py-2 text-left text-gray-700">Action</th></tr></thead><tbody id="menu-items-list" class="divide-y divide-gray-200"></tbody></table></div>
             </div>
 
-            <!-- Billing Tab -->
+            <!-- Billing Tab (No changes here) -->
             <div id="billing-tab" class="bg-white rounded-lg shadow-md p-4 md:p-6">
                 <h2 class="text-xl font-semibold text-gray-800 mb-6">Create New Bill</h2>
                 <div class="mb-6"><label class="block text-gray-700 font-medium mb-2">Customer Name</label><input type="text" id="customer-name" placeholder="Walk-in Customer" class="w-full md:w-1/3 px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500"></div>
-                <div class="mb-6">
-                    <label class="block text-gray-700 font-medium mb-2">Add Items to Bill</label>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                        <select id="menu-item-select" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500"><option value="">Select an item...</option></select>
-                        <input type="number" id="item-quantity" placeholder="Quantity" value="1" min="1" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500">
-                        <button onclick="addItemToBill()" class="w-full button-theme px-4 py-2 rounded-lg transition flex items-center justify-center"><i data-feather="plus" class="w-4 h-4 mr-1"></i> Add to Bill</button>
-                    </div>
-                </div>
+                <div class="mb-6"><label class="block text-gray-700 font-medium mb-2">Add Items to Bill</label><div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4"><select id="menu-item-select" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500"><option value="">Select an item...</option></select><input type="number" id="item-quantity" placeholder="Quantity" value="1" min="1" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500"><button onclick="addItemToBill()" class="w-full button-theme px-4 py-2 rounded-lg transition flex items-center justify-center"><i data-feather="plus" class="w-4 h-4 mr-1"></i> Add to Bill</button></div></div>
                 <div class="mb-6"><div class="overflow-x-auto"><table class="min-w-full bg-white border rounded-lg"><thead class="bg-gray-100"><tr><th class="px-4 py-2 text-left text-gray-700">Item</th><th class="px-4 py-2 text-left text-gray-700">Price</th><th class="px-4 py-2 text-left text-gray-700">Qty</th><th class="px-4 py-2 text-left text-gray-700">Total</th><th class="px-4 py-2 text-left text-gray-700">Action</th></tr></thead><tbody id="bill-items-list" class="divide-y divide-gray-200"></tbody></table></div></div>
-                <div class="bg-gray-50 p-4 md:p-6 rounded-lg">
-                    <h3 class="text-lg font-medium text-gray-800 mb-4">Payment Details</h3>
-                    <!-- Added payment-grid class for mobile responsiveness -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 payment-grid">
-                        <div><div class="bg-white p-4 rounded-lg shadow-sm"><div class="flex justify-between mb-2 text-lg"><span class="text-gray-600">Subtotal:</span><span id="subtotal" class="font-medium">₹0.00</span></div><div class="flex justify-between mb-2"><span class="text-gray-600">Discount:</span><div class="flex items-center"><input type="number" id="discount" value="0" min="0" class="w-16 px-2 py-1 border rounded mr-2"><span>%</span></div></div><div class="flex justify-between text-xl font-bold mt-4 pt-3 border-t"><span>Grand Total:</span><span id="total" class="text-theme-total">₹0.00</span></div></div></div>
-                        <div>
-                            <div class="bg-white p-4 rounded-lg shadow-sm">
-                                <div class="mb-4"><label class="block text-gray-700 mb-2">Payment Method</label><div class="flex space-x-4"><label class="inline-flex items-center"><input type="radio" name="payment-method" value="cash" checked class="h-4 w-4 text-red-600"><span class="ml-2">Cash</span></label><label class="inline-flex items-center"><input type="radio" name="payment-method" value="upi" class="h-4 w-4 text-red-600"><span class="ml-2">UPI</span></label></div></div>
-                                <div class="mb-4"><label class="block text-gray-700 mb-2">Amount Received</label><input type="number" id="amount-received" placeholder="e.g., 500" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500"></div>
-                                <div class="mb-2"><div class="flex justify-between text-lg"><span class="text-gray-600">Change:</span><span id="change" class="font-medium text-green-600">₹0.00</span></div></div>
-                                <div class="flex space-x-3 mt-6">
-                                    <button onclick="resetBillingForm()" class="flex-1 bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition">Cancel</button>
-                                    <button onclick="saveBill()" class="flex-1 button-success px-4 py-2 rounded-lg transition flex items-center justify-center"><i data-feather="save" class="w-4 h-4 mr-1"></i> Save Bill</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <div class="bg-gray-50 p-4 md:p-6 rounded-lg"><h3 class="text-lg font-medium text-gray-800 mb-4">Payment Details</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-6 payment-grid"><div><div class="bg-white p-4 rounded-lg shadow-sm"><div class="flex justify-between mb-2 text-lg"><span class="text-gray-600">Subtotal:</span><span id="subtotal" class="font-medium">₹0.00</span></div><div class="flex justify-between mb-2"><span class="text-gray-600">Discount:</span><div class="flex items-center"><input type="number" id="discount" value="0" min="0" class="w-16 px-2 py-1 border rounded mr-2"><span>%</span></div></div><div class="flex justify-between text-xl font-bold mt-4 pt-3 border-t"><span>Grand Total:</span><span id="total" class="text-theme-total">₹0.00</span></div></div></div><div><div class="bg-white p-4 rounded-lg shadow-sm"><div class="mb-4"><label class="block text-gray-700 mb-2">Payment Method</label><div class="flex space-x-4"><label class="inline-flex items-center"><input type="radio" name="payment-method" value="cash" checked class="h-4 w-4 text-red-600"><span class="ml-2">Cash</span></label><label class="inline-flex items-center"><input type="radio" name="payment-method" value="upi" class="h-4 w-4 text-red-600"><span class="ml-2">UPI</span></label></div></div><div class="mb-4"><label class="block text-gray-700 mb-2">Amount Received</label><input type="number" id="amount-received" placeholder="e.g., 500" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500"></div><div class="mb-2"><div class="flex justify-between text-lg"><span class="text-gray-600">Change:</span><span id="change" class="font-medium text-green-600">₹0.00</span></div></div><div class="flex space-x-3 mt-6"><button onclick="resetBillingForm()" class="flex-1 bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition">Cancel</button><button onclick="saveBill()" class="flex-1 button-success px-4 py-2 rounded-lg transition flex items-center justify-center"><i data-feather="save" class="w-4 h-4 mr-1"></i> Save Bill</button></div></div></div></div></div>
             </div>
 
             <!-- Sales Tab -->
             <div id="sales-tab" class="hidden bg-white rounded-lg shadow-md p-4 md:p-6">
-                <!-- Mobile responsive layout for sales controls -->
-                <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-                    <h2 class="text-xl font-semibold text-gray-800">Daily Sales Report</h2>
-                    <div class="flex space-x-3">
-                        <input type="date" id="sales-date" class="px-3 py-1 border rounded-lg">
-                        <button onclick="loadSalesData()" class="button-theme text-white px-4 py-1 rounded-lg transition flex items-center"><i data-feather="refresh-cw" class="w-4 h-4 mr-1"></i> Load</button>
-                        <!-- EXPORT BUTTON RESTORED -->
-                        <button onclick="exportSalesReport()" class="button-success text-white px-4 py-1 rounded-lg transition flex items-center"><i data-feather="download" class="w-4 h-4 mr-1"></i> Export</button>
-                    </div>
-                </div>
+                <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4"><h2 class="text-xl font-semibold text-gray-800">Daily Sales Report</h2><div class="flex space-x-3"><input type="date" id="sales-date" class="px-3 py-1 border rounded-lg"><button onclick="loadSalesData()" class="button-theme text-white px-4 py-1 rounded-lg transition flex items-center"><i data-feather="refresh-cw" class="w-4 h-4 mr-1"></i> Load</button><button onclick="exportSalesReport()" class="button-success text-white px-4 py-1 rounded-lg transition flex items-center"><i data-feather="download" class="w-4 h-4 mr-1"></i> Export</button></div></div>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                    <div class="bg-red-50 p-4 rounded-lg"><div class="flex justify-between items-center"><div><p class="text-sm text-red-600">Total Sales</p><h3 id="total-sales" class="text-2xl font-bold text-red-800">₹0</h3></div><i data-feather="dollar-sign" class="w-8 h-8 text-red-400"></i></div></div>
-                    <div class="bg-green-50 p-4 rounded-lg"><div class="flex justify-between items-center"><div><p class="text-sm text-green-600">Cash Payments</p><h3 id="cash-sales" class="text-2xl font-bold text-green-800">₹0</h3></div><i data-feather="credit-card" class="w-8 h-8 text-green-400"></i></div></div>
-                    <div class="bg-purple-50 p-4 rounded-lg"><div class="flex justify-between items-center"><div><p class="text-sm text-purple-600">UPI Payments</p><h3 id="upi-sales" class="text-2xl font-bold text-purple-800">₹0</h3></div><i data-feather="smartphone" class="w-8 h-8 text-purple-400"></i></div></div>
+                    <div class="bg-red-50 p-4 rounded-lg"><div class="flex justify-between items-center"><div><p class="text-sm text-red-600">Total Sales</p><h3 id="total-sales" class="text-2xl font-bold text-red-800">₹0.00</h3></div><i data-feather="archive" class="w-8 h-8 text-red-400"></i></div></div>
+                    <div class="bg-green-50 p-4 rounded-lg"><div class="flex justify-between items-center"><div><p class="text-sm text-green-600">Cash Payments</p><h3 id="cash-sales" class="text-2xl font-bold text-green-800">₹0.00</h3></div><i data-feather="credit-card" class="w-8 h-8 text-green-400"></i></div></div>
+                    <div class="bg-purple-50 p-4 rounded-lg"><div class="flex justify-between items-center"><div><p class="text-sm text-purple-600">UPI Payments</p><h3 id="upi-sales" class="text-2xl font-bold text-purple-800">₹0.00</h3></div><i data-feather="smartphone" class="w-8 h-8 text-purple-400"></i></div></div>
                 </div>
-                <div class="overflow-x-auto"><table class="min-w-full bg-white border rounded-lg"><thead class="bg-gray-100"><tr><th class="px-4 py-2 text-left text-gray-700">Bill ID</th><th class="px-4 py-2 text-left text-gray-700">Time</th><th class="px-4 py-2 text-left text-gray-700">Customer</th><th class="px-4 py-2 text-left text-gray-700">Items</th><th class="px-4 py-2 text-left text-gray-700">Payment</th><th class="px-4 py-2 text-left text-gray-700">Total</th></tr></thead><tbody id="sales-list" class="divide-y divide-gray-200"></tbody></table></div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full bg-white border rounded-lg">
+                        <!-- CORRECTED TABLE HEADER -->
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="px-4 py-2 text-left text-gray-700">Bill ID</th>
+                                <th class="px-4 py-2 text-left text-gray-700">Time</th>
+                                <th class="px-4 py-2 text-left text-gray-700">Customer</th>
+                                <th class="px-4 py-2 text-left text-gray-700">Item Name(s)</th>
+                                <th class="px-4 py-2 text-left text-gray-700">Qty</th>
+                                <th class="px-4 py-2 text-left text-gray-700">Payment</th>
+                                <th class="px-4 py-2 text-left text-gray-700">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sales-list" class="divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
             </div>
         </main>
-        <!-- Footer -->
-        <footer class="header-theme py-4 mt-auto">
-            <div class="container mx-auto px-4 text-center text-sm">
-                <p>© 2025 ZAIKA NATION. All rights reserved.</p>
-            </div>
-        </footer>
+        <footer class="header-theme py-4 mt-auto"><div class="container mx-auto px-4 text-center text-sm"><p>© 2025 ZAIKA NATION. All rights reserved.</p></div></footer>
     </div>
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>

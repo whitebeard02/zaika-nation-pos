@@ -6,21 +6,17 @@ from datetime import datetime
 # --- APP CONFIGURATION ---
 app = Flask(__name__)
 basedir = os.path.abspath(os.path.dirname(__file__))
-
-# Configure the database (SQLite for local development)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(basedir, 'pos.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 
 
 # --- DATABASE MODELS ---
-# Model for the food/drink items available in the restaurant
 class MenuItem(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), unique=True, nullable=False)
     price = db.Column(db.Float, nullable=False)
 
-# Model for each individual bill
 class Bill(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     customer_name = db.Column(db.String(100), nullable=False, default='Walk-in Customer')
@@ -29,7 +25,6 @@ class Bill(db.Model):
     created_at = db.Column(db.DateTime, server_default=db.func.now())
     items = db.relationship('BillItem', backref='bill', cascade="all, delete-orphan", lazy=True)
 
-# Model for the items included within a specific bill
 class BillItem(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
@@ -49,10 +44,8 @@ def add_menu_item():
     data = request.get_json()
     if not data or 'name' not in data or 'price' not in data:
         return jsonify({'status': 'error', 'message': 'Missing name or price'}), 400
-    
     if MenuItem.query.filter_by(name=data['name']).first():
          return jsonify({'status': 'error', 'message': f"Item '{data['name']}' already exists."}), 409
-
     new_item = MenuItem(name=data['name'], price=data['price'])
     db.session.add(new_item)
     db.session.commit()
@@ -70,13 +63,11 @@ def delete_menu_item(item_id):
 @app.route('/api/bills', methods=['POST'])
 def create_bill():
     data = request.get_json()
-    
     new_bill = Bill(
         customer_name=data.get('customerName', 'Walk-in Customer'),
         total=data['total'],
         payment_method=data['paymentMethod']
     )
-
     for item_data in data['items']:
         item = BillItem(
             name=item_data['name'],
@@ -84,11 +75,11 @@ def create_bill():
             quantity=item_data['quantity']
         )
         new_bill.items.append(item)
-    
     db.session.add(new_bill)
     db.session.commit()
     return jsonify({"status": "success", "bill_id": new_bill.id}), 201
 
+# --- MODIFIED API ROUTE FOR SALES ---
 @app.route('/api/sales', methods=['GET'])
 def get_sales():
     date_str = request.args.get('date')
@@ -99,25 +90,27 @@ def get_sales():
     except ValueError:
         return jsonify({'status': 'error', 'message': 'Invalid date format. Use YYYY-MM-DD'}), 400
 
-    sales = Bill.query.filter(db.func.date(Bill.created_at) == target_date).all()
+    bills = Bill.query.filter(db.func.date(Bill.created_at) == target_date).order_by(Bill.created_at.asc()).all()
+    
     sales_data = []
-    for bill in sales:
+    for bill in bills:
+        # For each bill, format the items into a list of dictionaries
+        bill_items = [{'name': item.name, 'quantity': item.quantity} for item in bill.items]
+        
         sales_data.append({
             'id': bill.id,
             'time': bill.created_at.strftime('%H:%M'),
             'customerName': bill.customer_name,
-            'itemCount': len(bill.items),
             'paymentMethod': bill.payment_method,
-            'total': bill.total
+            'total': bill.total,
+            'items': bill_items  # <-- This is the major change
         })
     return jsonify(sales_data)
-
 
 # --- FRONTEND ROUTE ---
 @app.route('/')
 def index():
     return render_template('index.html')
-
 
 # --- INITIALIZATION ---
 if __name__ == '__main__':

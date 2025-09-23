@@ -60,14 +60,7 @@ function renderMenuItemsTable() {
     menuList.innerHTML = '';
     menuItemsCache.forEach(item => {
         const row = menuList.insertRow();
-        row.innerHTML = `
-            <td class="px-4 py-2">${item.name}</td>
-            <td class="px-4 py-2">₹${item.price.toFixed(2)}</td>
-            <td class="px-4 py-2">
-                <button onclick="deleteMenuItem(${item.id})" class="text-red-600 hover:text-red-800">
-                    <i data-feather="trash-2" class="w-4 h-4"></i>
-                </button>
-            </td>`;
+        row.innerHTML = `<td class="px-4 py-2">${item.name}</td><td class="px-4 py-2">₹${item.price.toFixed(2)}</td><td class="px-4 py-2"><button onclick="deleteMenuItem(${item.id})" class="text-red-600 hover:text-red-800"><i data-feather="trash-2" class="w-4 h-4"></i></button></td>`;
     });
     feather.replace();
 }
@@ -87,8 +80,7 @@ async function addMenuItem() {
     const name = nameInput.value.trim();
     const price = parseFloat(priceInput.value);
     if (!name || isNaN(price) || price <= 0) {
-        alert('Please enter a valid item name and a positive price.');
-        return;
+        alert('Please enter a valid item name and a positive price.'); return;
     }
     const newItem = await apiCall('/api/menu', 'POST', { name, price });
     if (newItem?.status === 'success') {
@@ -110,20 +102,14 @@ function addItemToBill() {
     const selectedOption = select.options[select.selectedIndex];
     const quantity = parseInt(document.getElementById('item-quantity').value);
     if (!selectedOption.value || isNaN(quantity) || quantity < 1) {
-        alert('Please select an item and enter a valid quantity.');
-        return;
+        alert('Please select an item and enter a valid quantity.'); return;
     }
     const itemId = parseInt(selectedOption.value);
     const existingItem = currentBillItems.find(item => item.id === itemId);
     if (existingItem) {
         existingItem.quantity += quantity;
     } else {
-        currentBillItems.push({
-            id: itemId,
-            name: selectedOption.dataset.name,
-            price: parseFloat(selectedOption.dataset.price),
-            quantity
-        });
+        currentBillItems.push({ id: itemId, name: selectedOption.dataset.name, price: parseFloat(selectedOption.dataset.price), quantity });
     }
     renderBillItemsList();
     calculateTotals();
@@ -135,12 +121,7 @@ function renderBillItemsList() {
     itemsList.innerHTML = '';
     currentBillItems.forEach((item, index) => {
         const row = itemsList.insertRow();
-        row.innerHTML = `
-            <td class="px-4 py-2">${item.name}</td>
-            <td class="px-4 py-2">₹${item.price.toFixed(2)}</td>
-            <td class="px-4 py-2">${item.quantity}</td>
-            <td class="px-4 py-2 font-medium">₹${(item.price * item.quantity).toFixed(2)}</td>
-            <td class="px-4 py-2"><button onclick="removeBillItem(${index})" class="text-red-600 hover:text-red-800"><i data-feather="trash-2" class="w-4 h-4"></i></button></td>`;
+        row.innerHTML = `<td class="px-4 py-2">${item.name}</td><td class="px-4 py-2">₹${item.price.toFixed(2)}</td><td class="px-4 py-2">${item.quantity}</td><td class="px-4 py-2 font-medium">₹${(item.price * item.quantity).toFixed(2)}</td><td class="px-4 py-2"><button onclick="removeBillItem(${index})" class="text-red-600 hover:text-red-800"><i data-feather="trash-2" class="w-4 h-4"></i></button></td>`;
     });
     feather.replace();
 }
@@ -165,8 +146,7 @@ function calculateChange() {
 }
 async function saveBill() {
     if (currentBillItems.length === 0) {
-        alert('Please add at least one item to the bill.');
-        return;
+        alert('Please add at least one item to the bill.'); return;
     }
     const billData = {
         customerName: document.getElementById('customer-name').value.trim() || 'Walk-in Customer',
@@ -208,62 +188,59 @@ async function loadSalesData() {
     const salesList = document.getElementById('sales-list');
     salesList.innerHTML = '';
     salesData.forEach(bill => {
+        // --- CORRECTED: Format items into two separate lists ---
+        const itemNamesHtml = bill.items.map(item => item.name).join('<br>');
+        const itemQuantitiesHtml = bill.items.map(item => item.quantity).join('<br>');
+
         const row = salesList.insertRow();
         row.innerHTML = `
-            <td class="px-4 py-2">${bill.id}</td> <td class="px-4 py-2">${bill.time}</td>
-            <td class="px-4 py-2">${bill.customerName}</td>
-            <td class="px-4 py-2">${bill.itemCount} item${bill.itemCount !== 1 ? 's' : ''}</td>
-            <td class="px-4 py-2"><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${bill.paymentMethod === 'cash' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'}">${bill.paymentMethod.toUpperCase()}</span></td>
-            <td class="px-4 py-2 font-medium">₹${bill.total.toFixed(2)}</td>`;
+            <td class="px-4 py-2 align-top">${bill.id}</td>
+            <td class="px-4 py-2 align-top">${bill.time}</td>
+            <td class="px-4 py-2 align-top">${bill.customerName}</td>
+            <td class="px-4 py-2 align-top sales-items-col">${itemNamesHtml}</td>
+            <td class="px-4 py-2 align-top sales-items-col">${itemQuantitiesHtml}</td>
+            <td class="px-4 py-2 align-top"><span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${bill.paymentMethod === 'cash' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'}">${bill.paymentMethod.toUpperCase()}</span></td>
+            <td class="px-4 py-2 align-top font-medium">₹${bill.total.toFixed(2)}</td>`;
     });
     feather.replace();
 }
 
-// --- NEW: Export Sales Report Function ---
 async function exportSalesReport() {
     const date = document.getElementById('sales-date').value;
-    if (!date) {
-        alert('Please select a date to export the report.');
-        return;
-    }
+    if (!date) { alert('Please select a date to export the report.'); return; }
     const salesData = await apiCall(`/api/sales?date=${date}`);
-    if (!salesData || salesData.length === 0) {
-        alert('No sales data to export for the selected date.');
-        return;
-    }
+    if (!salesData || salesData.length === 0) { alert('No sales data to export for the selected date.'); return; }
 
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
     
-    // Header
-    doc.setFontSize(18);
-    doc.setTextColor('#991b1b'); // Red color
+    doc.setFontSize(18); doc.setTextColor('#991b1b');
     doc.text('ZAIKA NATION - Daily Sales Report', 105, 15, { align: 'center' });
-    doc.setFontSize(12);
-    doc.setTextColor(0, 0, 0);
-    doc.text(`Date: ${new Date(date).toLocaleDateString('en-GB')}`, 105, 22, { align: 'center' });
+    doc.setFontSize(12); doc.setTextColor(0, 0, 0);
+    doc.text(`Date: ${new Date(date + 'T00:00:00').toLocaleDateString('en-GB')}`, 105, 22, { align: 'center' });
 
-    // Summary
-    let totalSales = 0, cashSales = 0;
-    salesData.forEach(bill => { totalSales += bill.total; if (bill.paymentMethod === 'cash') cashSales += bill.total; });
-    const upiSales = totalSales - cashSales;
+    let totalSales = salesData.reduce((sum, bill) => sum + bill.total, 0);
+    let cashSales = salesData.filter(b=>b.paymentMethod==='cash').reduce((sum, bill) => sum + bill.total, 0);
     
-    doc.setFontSize(14);
-    doc.text('Summary', 14, 40);
+    doc.setFontSize(14); doc.text('Summary', 14, 40);
     doc.setFontSize(12);
     doc.text(`Total Sales: ₹${totalSales.toFixed(2)}`, 20, 50);
     doc.text(`Cash Payments: ₹${cashSales.toFixed(2)}`, 20, 56);
-    doc.text(`UPI Payments: ₹${upiSales.toFixed(2)}`, 20, 62);
+    doc.text(`UPI Payments: ₹${(totalSales - cashSales).toFixed(2)}`, 20, 62);
     
-    // Table
+    // --- CORRECTED: Format items into two separate strings for two columns ---
+    const tableBody = salesData.map(bill => {
+        const itemNamesString = bill.items.map(item => item.name).join('\n');
+        const itemQuantitiesString = bill.items.map(item => item.quantity).join('\n');
+        return [bill.id, bill.time, bill.customerName, itemNamesString, itemQuantitiesString, bill.paymentMethod.toUpperCase(), bill.total.toFixed(2)];
+    });
+
     doc.autoTable({
         startY: 75,
-        head: [['Bill ID', 'Time', 'Customer', 'Items', 'Payment', 'Total (₹)']],
-        body: salesData.map(bill => [
-            bill.id, bill.time, bill.customerName, bill.itemCount, bill.paymentMethod.toUpperCase(), bill.total.toFixed(2)
-        ]),
+        head: [['Bill ID', 'Time', 'Customer', 'Item Name(s)', 'Qty', 'Payment', 'Total (₹)']],
+        body: tableBody,
         theme: 'grid',
-        headStyles: { fillColor: [153, 27, 27] }, // Red color for header
+        headStyles: { fillColor: [153, 27, 27] },
     });
     
     doc.save(`Sales_Report_${date}.pdf`);

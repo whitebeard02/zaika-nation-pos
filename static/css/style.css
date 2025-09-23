@@ -10,70 +10,26 @@
 }
 
 /* 2. APPLY THEME TO THE APPLICATION */
-
-/* Header and Footer */
-.header-theme {
-    background-color: var(--theme-primary-bg);
-    color: var(--theme-text-gold);
-}
-
-/* Primary Buttons */
-.button-theme {
-    background-color: var(--theme-primary-bg);
-    color: white; /* White text looks better on red buttons */
-}
-.button-theme:hover {
-    background-color: var(--theme-primary-hover);
-}
-
-/* Success/Save Buttons */
-.button-success {
-    background-color: var(--theme-accent-green);
-    color: white;
-}
-.button-success:hover {
-    background-color: var(--theme-accent-green-hover);
-}
-
-/* Active Tab Button */
-.tab-button.active {
-    background-color: #7f1d1d !important; /* Darker Red */
-    color: white !important;
-}
-
-/* Themed text colors for important elements */
-.text-theme-gold {
-    color: var(--theme-text-gold);
-}
-.text-theme-total {
-    color: var(--theme-primary-bg);
-}
-
+.header-theme { background-color: var(--theme-primary-bg); color: var(--theme-text-gold); }
+.button-theme { background-color: var(--theme-primary-bg); color: white; }
+.button-theme:hover { background-color: var(--theme-primary-hover); }
+.button-success { background-color: var(--theme-accent-green); color: white; }
+.button-success:hover { background-color: var(--theme-accent-green-hover); }
+.tab-button.active { background-color: #7f1d1d !important; color: white !important; }
+.text-theme-total { color: var(--theme-primary-bg); }
 
 /* 3. MOBILE RESPONSIVENESS */
-
-/* On screens smaller than 768px (tablets and phones) */
 @media (max-width: 768px) {
-    /* Make header buttons smaller to fit */
-    #nav-buttons .tab-button {
-        padding-left: 0.5rem;
-        padding-right: 0.5rem;
-        font-size: 0.875rem;
-    }
-    
-    /* Ensure main content has some padding */
-    main {
-        padding-left: 1rem;
-        padding-right: 1rem;
-    }
+    #nav-buttons .tab-button { padding-left: 0.5rem; padding-right: 0.5rem; font-size: 0.875rem; }
+    main { padding-left: 1rem; padding-right: 1rem; }
+    .payment-grid { grid-template-columns: 1fr; }
+    #sales-tab h3 { font-size: 1.25rem; }
 
-    /* Stack payment details vertically on mobile */
-    .payment-grid {
-        grid-template-columns: 1fr; /* Single column */
-    }
-
-    /* Reduce font size for sales report headers */
-    #sales-tab h3 {
-        font-size: 1.25rem;
+    /* --- NEW STYLE FOR SALES REPORT ITEMS ON MOBILE --- */
+    .sales-items-col {
+        min-width: 140px;      /* Ensures the column has enough space */
+        white-space: normal;   /* Allows long text to wrap to the next line */
+        font-size: 0.8rem;     /* Makes the text slightly smaller to fit better */
+        line-height: 1.2;      /* Adjusts spacing between lines */
     }
 }
