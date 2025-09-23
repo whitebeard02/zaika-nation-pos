@@ -2,6 +2,7 @@ import os
 from flask import Flask, render_template, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
+import pytz # <-- Import the timezone library
 
 # --- APP CONFIGURATION ---
 app = Flask(__name__)
@@ -33,7 +34,7 @@ class BillItem(db.Model):
     bill_id = db.Column(db.Integer, db.ForeignKey('bill.id'), nullable=False)
 
 
-# --- API ROUTES ---
+# --- API ROUTES (Only the 'get_sales' route is changed) ---
 @app.route('/api/menu', methods=['GET'])
 def get_menu_items():
     menu_items = MenuItem.query.order_by(MenuItem.name).all()
@@ -79,7 +80,6 @@ def create_bill():
     db.session.commit()
     return jsonify({"status": "success", "bill_id": new_bill.id}), 201
 
-# --- MODIFIED API ROUTE FOR SALES ---
 @app.route('/api/sales', methods=['GET'])
 def get_sales():
     date_str = request.args.get('date')
@@ -92,18 +92,25 @@ def get_sales():
 
     bills = Bill.query.filter(db.func.date(Bill.created_at) == target_date).order_by(Bill.created_at.asc()).all()
     
+    # --- TIMEZONE CORRECTION LOGIC ---
+    ist_tz = pytz.timezone('Asia/Kolkata') # Define the target timezone (India Standard Time)
+    utc_tz = pytz.utc
+    
     sales_data = []
     for bill in bills:
-        # For each bill, format the items into a list of dictionaries
+        # Localize the naive datetime from DB to UTC, then convert to IST
+        utc_time = utc_tz.localize(bill.created_at)
+        ist_time = utc_time.astimezone(ist_tz)
+        
         bill_items = [{'name': item.name, 'quantity': item.quantity} for item in bill.items]
         
         sales_data.append({
             'id': bill.id,
-            'time': bill.created_at.strftime('%H:%M'),
+            'time': ist_time.strftime('%H:%M'),  # <-- Use the corrected time
             'customerName': bill.customer_name,
             'paymentMethod': bill.payment_method,
             'total': bill.total,
-            'items': bill_items  # <-- This is the major change
+            'items': bill_items
         })
     return jsonify(sales_data)
 
